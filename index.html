@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz de História - Capítulo 2</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --card: #ffffff;
+      --primary: #8b5cf6;
+      --primary-dark: #6d28d9;
+      --secondary: #f59e0b;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #f8f5ee 0%, #eef6ff 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 24px auto;
+      padding: 16px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #f59e0b, #8b5cf6);
+      color: white;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .header p {
+      margin: 0;
+      opacity: 0.95;
+      line-height: 1.5;
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      margin-top: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      border: 1px solid rgba(255,255,255,0.6);
+    }
+
+    .top-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #f3f4f6;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: #eceff4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #8b5cf6);
+      transition: width 0.35s ease;
+    }
+
+    .question-type {
+      color: var(--primary-dark);
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .question-text {
+      font-size: 1.35rem;
+      line-height: 1.45;
+      margin: 12px 0 18px;
+    }
+
+    .topic-chip {
+      display: inline-block;
+      margin-bottom: 8px;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.9rem;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      text-align: left;
+      border: 2px solid var(--border);
+      background: white;
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: #c4b5fd;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.12);
+    }
+
+    .answer-btn.correct {
+      border-color: var(--good);
+      background: #f0fdf4;
+    }
+
+    .answer-btn.incorrect {
+      border-color: var(--bad);
+      background: #fef2f2;
+    }
+
+    .answer-btn:disabled {
+      cursor: not-allowed;
+      opacity: 1;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      display: none;
+      line-height: 1.55;
+    }
+
+    .feedback.good {
+      display: block;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+
+    .feedback.bad {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 1.02rem;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button.main-btn,
+    button.secondary-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main-btn {
+      background: var(--primary);
+      color: white;
+    }
+
+    .main-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .main-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .secondary-btn:hover {
+      background: #d1d5db;
+    }
+
+    .result-box {
+      text-align: center;
+    }
+
+    .result-score {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 10px 0;
+    }
+
+    .result-message {
+      font-size: 1.08rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+    }
+
+    .stat-card .label {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .review-list {
+      margin-top: 20px;
+      display: grid;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .review-item h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .review-item p {
+      margin: 6px 0;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .header h1 {
+        font-size: 1.55rem;
+      }
+
+      .question-text {
+        font-size: 1.15rem;
+      }
+
+      .app {
+        margin: 12px auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Quiz de História 🏺</h1>
+      <p>
+        Capítulo 2 — Evolução e adaptação dos modos de vida humanos.
+        Estude Paleolítico, Neolítico e Idade dos Metais de forma divertida.
+      </p>
+    </div>
+
+    <div class="panel" id="startScreen">
+      <div class="top-row">
+        <span class="badge">30 questões</span>
+        <span class="badge">15 múltipla escolha + 15 verdadeiro/falso</span>
+        <span class="badge">Ideal para revisão</span>
+      </div>
+      <p style="margin-top:16px; line-height:1.6;">
+        O quiz foi montado com base no capítulo 2 do livro: técnicas de conservação
+        de alimentos, Paleolítico, fogo, nomadismo, glaciação, Neolítico, sedentarização
+        e Idade dos Metais.
+      </p>
+      <div class="controls">
+        <button class="main-btn" id="startBtn">Começar quiz</button>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="quizScreen">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="questionCounter">Questão 1 de 30</span>
+          <span id="scoreCounter">Acertos: 0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div class="topic-chip" id="topicChip"></div>
+        <div class="question-type" id="questionType"></div>
+        <div class="question-text" id="questionText"></div>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+
+      <div class="controls">
+        <button class="secondary-btn" id="restartBtn">Reiniciar</button>
+        <button class="main-btn" id="nextBtn" disabled>Próxima</button>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="resultScreen">
+      <div class="result-box">
+        <span class="badge">Resultado final</span>
+        <div class="result-score" id="finalScore"></div>
+        <div class="result-message" id="finalMessage"></div>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div id="reviewSection" class="hidden">
+        <h3 style="margin-top:22px;">Revisão das questões erradas</h3>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+
+      <div class="controls">
+        <button class="secondary-btn" id="showReviewBtn">Mostrar revisão</button>
+        <button class="main-btn" id="playAgainBtn">Jogar novamente</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Feito para estudo escolar • História • Capítulo 2
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        type: "mc",
+        topic: "Conservação de alimentos",
+        q: "O que é desidratação de alimentos?",
+        options: [
+          "Adicionar água ao alimento",
+          "Retirar total ou parcialmente a água do alimento",
+          "Congelar o alimento rapidamente",
+          "Cozinhar o alimento no fogo"
+        ],
+        answer: 1,
+        explanation: "Desidratação é a retirada total ou parcial da água do alimento, aumentando sua duração."
+      },
+      {
+        type: "vf",
+        topic: "Conservação de alimentos",
+        q: "O congelamento conserva os alimentos porque diminui a temperatura deles.",
+        answer: true,
+        explanation: "Verdadeiro. O congelamento diminui a temperatura e congela a água presente no alimento."
+      },
+      {
+        type: "mc",
+        topic: "Paleolítico",
+        q: "O Período Paleolítico também é conhecido como:",
+        options: [
+          "Idade do Ferro",
+          "Idade da Pedra Lascada",
+          "Idade do Bronze",
+          "Idade da Agricultura"
+        ],
+        answer: 1,
+        explanation: "O Paleolítico recebeu esse nome porque as ferramentas eram feitas de pedra lascada."
+      },
+      {
+        type: "vf",
+        topic: "Paleolítico",
+        q: "No Paleolítico, os grupos humanos viviam em pequenos grupos e eram chamados de caçadores-coletores.",
+        answer: true,
+        explanation: "Verdadeiro. Eles praticavam caça, pesca e coleta de plantas comestíveis."
+      },
+      {
+        type: "mc",
+        topic: "Ferramentas",
+        q: "As ferramentas do Paleolítico eram feitas principalmente de:",
+        options: [
+          "Plástico e borracha",
+          "Pedra, ossos e madeira",
+          "Vidro e alumínio",
+          "Papel e tecido"
+        ],
+        answer: 1,
+        explanation: "Os hominídeos produziam ferramentas com pedra, ossos e madeira."
+      },
+      {
+        type: "vf",
+        topic: "Ferramentas",
+        q: "As ferramentas do Paleolítico ajudavam em tarefas como cortar, cavar e preparar a caça.",
+        answer: true,
+        explanation: "Verdadeiro. Elas eram fundamentais para o dia a dia e para a sobrevivência."
+      },
+      {
+        type: "mc",
+        topic: "Uso do fogo",
+        q: "Uma das grandes mudanças trazidas pelo uso do fogo foi:",
+        options: [
+          "A invenção da escrita",
+          "A possibilidade de cozinhar e se aquecer",
+          "A criação de cidades",
+          "O uso de motores"
+        ],
+        answer: 1,
+        explanation: "O fogo ajudou no aquecimento, na preparação dos alimentos, na proteção e na iluminação."
+      },
+      {
+        type: "vf",
+        topic: "Uso do fogo",
+        q: "No início, o fogo acontecia apenas de forma natural, como durante tempestades com raios.",
+        answer: true,
+        explanation: "Verdadeiro. Depois, os seres humanos aprenderam a produzir fogo."
+      },
+      {
+        type: "mc",
+        topic: "Uso do fogo",
+        q: "Além de cozinhar, o fogo também ajudava os hominídeos com:",
+        options: [
+          "Aquecimento, proteção e iluminação",
+          "Internet e comunicação",
+          "Construção de aviões",
+          "Fabricação de plástico"
+        ],
+        answer: 0,
+        explanation: "O texto destaca aquecimento, proteção e iluminação como vantagens do fogo."
+      },
+      {
+        type: "vf",
+        topic: "Nomadismo",
+        q: "Nômade é a pessoa que muda constantemente o local de moradia.",
+        answer: true,
+        explanation: "Verdadeiro. Os grupos nômades não viviam em lugar fixo."
+      },
+      {
+        type: "mc",
+        topic: "Nomadismo",
+        q: "Por que os grupos humanos do Paleolítico mudavam de lugar com frequência?",
+        options: [
+          "Porque gostavam de viajar",
+          "Porque buscavam alimentos e outros materiais necessários",
+          "Porque tinham carros",
+          "Porque moravam em castelos"
+        ],
+        answer: 1,
+        explanation: "Eles se deslocavam quando os recursos naturais de uma região acabavam."
+      },
+      {
+        type: "vf",
+        topic: "Nomadismo",
+        q: "Os grupos nômades viviam sempre em casas fixas de tijolo.",
+        answer: false,
+        explanation: "Falso. Eles viviam em abrigos temporários, como cavernas, tendas e cabanas."
+      },
+      {
+        type: "mc",
+        topic: "Desafios do Paleolítico",
+        q: "Um dos desafios da vida no Paleolítico era:",
+        options: [
+          "Excesso de comida pronta",
+          "Falta de certeza sobre encontrar alimentos suficientes",
+          "Problemas com eletricidade",
+          "Trânsito nas cidades"
+        ],
+        answer: 1,
+        explanation: "Os grupos não tinham certeza se encontrariam alimentos suficientes para sobreviver."
+      },
+      {
+        type: "vf",
+        topic: "Desafios do Paleolítico",
+        q: "Durante os deslocamentos, os grupos humanos podiam encontrar animais ferozes.",
+        answer: true,
+        explanation: "Verdadeiro. Esse era um dos riscos enfrentados."
+      },
+      {
+        type: "mc",
+        topic: "Caça coletiva",
+        q: "Por que os hominídeos precisavam trabalhar juntos para caçar animais grandes, como mamutes?",
+        options: [
+          "Porque eles eram muito rápidos",
+          "Porque esses animais eram grandes e perigosos",
+          "Porque não sabiam usar ferramentas",
+          "Porque era uma brincadeira"
+        ],
+        answer: 1,
+        explanation: "A caça de animais muito grandes exigia cooperação do grupo."
+      },
+      {
+        type: "vf",
+        topic: "Glaciação e adaptação",
+        q: "Glaciação foi um período de resfriamento do planeta.",
+        answer: true,
+        explanation: "Verdadeiro. Durante a glaciação, grandes áreas ficaram cobertas de gelo."
+      },
+      {
+        type: "mc",
+        topic: "Glaciação e adaptação",
+        q: "Durante a glaciação, os grupos humanos migraram para:",
+        options: [
+          "Locais mais quentes",
+          "Locais sem água",
+          "Somente ilhas",
+          "Cidades modernas"
+        ],
+        answer: 0,
+        explanation: "Eles migraram para regiões mais quentes para sobreviver."
+      },
+      {
+        type: "vf",
+        topic: "Glaciação e adaptação",
+        q: "As adaptações físicas dos grupos humanos tiveram relação com os ambientes onde viviam.",
+        answer: true,
+        explanation: "Verdadeiro. Ao longo do tempo, características mais adequadas ao ambiente foram sendo transmitidas."
+      },
+      {
+        type: "mc",
+        topic: "Neolítico",
+        q: "No Neolítico, os seres humanos passaram a:",
+        options: [
+          "Depender apenas da caça",
+          "Praticar agricultura e criação de animais",
+          "Usar somente pedra lascada",
+          "Viver apenas em cavernas"
+        ],
+        answer: 1,
+        explanation: "O Neolítico marcou o desenvolvimento da agricultura e da criação de animais."
+      },
+      {
+        type: "vf",
+        topic: "Neolítico",
+        q: "Ao observar a natureza, os grupos humanos perceberam que sementes caídas no solo podiam gerar novas plantas.",
+        answer: true,
+        explanation: "Verdadeiro. Essa observação ajudou no surgimento da agricultura."
+      },
+      {
+        type: "mc",
+        topic: "Neolítico",
+        q: "Por que muitos grupos fixaram moradia perto de rios?",
+        options: [
+          "Porque queriam pescar apenas",
+          "Porque havia água disponível para manter as plantações",
+          "Porque os rios eram quentes",
+          "Porque o solo era de metal"
+        ],
+        answer: 1,
+        explanation: "Os rios forneciam água, essencial para o cultivo."
+      },
+      {
+        type: "vf",
+        topic: "Neolítico",
+        q: "Com o aumento dos alimentos disponíveis, muitos grupos deixaram de ser nômades.",
+        answer: true,
+        explanation: "Verdadeiro. A produção de alimentos favoreceu a vida em lugar fixo."
+      },
+      {
+        type: "mc",
+        topic: "Sedentarização",
+        q: "Sedentarização significa:",
+        options: [
+          "Morar em lugar fixo",
+          "Caçar mais animais",
+          "Viajar sem parar",
+          "Aprender a usar o fogo"
+        ],
+        answer: 0,
+        explanation: "Sedentarização é o processo de passar a viver em um lugar fixo."
+      },
+      {
+        type: "vf",
+        topic: "Sedentarização",
+        q: "A Revolução Agrícola ou Neolítica está relacionada à mudança de caçadores-coletores nômades para grupos agrícolas sedentários.",
+        answer: true,
+        explanation: "Verdadeiro. Essa foi uma das principais mudanças do período."
+      },
+      {
+        type: "mc",
+        topic: "Idade dos Metais",
+        q: "Qual foi o primeiro metal utilizado pelos seres humanos, segundo o capítulo?",
+        options: [
+          "Ferro",
+          "Bronze",
+          "Cobre",
+          "Prata"
+        ],
+        answer: 2,
+        explanation: "O primeiro metal utilizado foi o cobre."
+      },
+      {
+        type: "vf",
+        topic: "Idade dos Metais",
+        q: "O bronze é uma mistura de cobre e estanho.",
+        answer: true,
+        explanation: "Verdadeiro. O bronze é mais resistente que o cobre."
+      },
+      {
+        type: "mc",
+        topic: "Idade dos Metais",
+        q: "Por que o ferro demorou mais para ser utilizado?",
+        options: [
+          "Porque não existia na natureza",
+          "Porque precisava ser derretido em temperaturas muito altas",
+          "Porque era muito mole",
+          "Porque não servia para ferramentas"
+        ],
+        answer: 1,
+        explanation: "Os fornos mais antigos não alcançavam a temperatura necessária para derreter o ferro."
+      },
+      {
+        type: "vf",
+        topic: "Idade dos Metais",
+        q: "Com o ferro, os seres humanos produziram objetos e ferramentas ainda mais resistentes.",
+        answer: true,
+        explanation: "Verdadeiro. Isso ajudou em armas e ferramentas agrícolas."
+      },
+      {
+        type: "mc",
+        topic: "Idade dos Metais",
+        q: "Uma consequência do uso de ferramentas de metal foi:",
+        options: [
+          "O desaparecimento da agricultura",
+          "O aperfeiçoamento da agricultura e da criação de animais",
+          "O fim da necessidade de alimentos",
+          "A volta ao nomadismo"
+        ],
+        answer: 1,
+        explanation: "As ferramentas mais avançadas ajudaram a ampliar o cultivo e a criação de animais."
+      },
+      {
+        type: "vf",
+        topic: "Idade dos Metais",
+        q: "O uso dos metais também contribuiu para disputas por terras férteis e pastos melhores.",
+        answer: true,
+        explanation: "Verdadeiro. O capítulo explica que isso intensificou conflitos entre sociedades."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    let wrongAnswers = [];
+    let topicStats = {};
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const showReviewBtn = document.getElementById("showReviewBtn");
+
+    const questionCounter = document.getElementById("questionCounter");
+    const scoreCounter = document.getElementById("scoreCounter");
+    const progressFill = document.getElementById("progressFill");
+    const topicChip = document.getElementById("topicChip");
+    const questionType = document.getElementById("questionType");
+    const questionText = document.getElementById("questionText");
+    const answersEl = document.getElementById("answers");
+    const feedbackEl = document.getElementById("feedback");
+
+    const finalScore = document.getElementById("finalScore");
+    const finalMessage = document.getElementById("finalMessage");
+    const statsGrid = document.getElementById("statsGrid");
+    const reviewSection = document.getElementById("reviewSection");
+    const reviewList = document.getElementById("reviewList");
+
+    function initTopicStats() {
+      topicStats = {};
+      questions.forEach(q => {
+        if (!topicStats[q.topic]) {
+          topicStats[q.topic] = { total: 0, correct: 0 };
+        }
+        topicStats[q.topic].total += 1;
+      });
+    }
+
+    function startQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      answered = false;
+      wrongAnswers = [];
+      initTopicStats();
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      reviewSection.classList.add("hidden");
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      nextBtn.disabled = true;
+      feedbackEl.className = "feedback";
+      feedbackEl.innerHTML = "";
+
+      const q = questions[currentQuestion];
+      const progress = (currentQuestion / questions.length) * 100;
+
+      questionCounter.textContent = `Questão ${currentQuestion + 1} de ${questions.length}`;
+      scoreCounter.textContent = `Acertos: ${score}`;
+      progressFill.style.width = `${progress}%`;
+
+      topicChip.textContent = q.topic;
+      questionType.textContent = q.type === "mc" ? "Múltipla escolha" : "Verdadeiro ou falso";
+      questionText.textContent = q.q;
+
+      answersEl.innerHTML = "";
+
+      let options = [];
+      if (q.type === "mc") {
+        options = q.options.map((text, index) => ({ text, value: index }));
+      } else {
+        options = [
+          { text: "Verdadeiro", value: true },
+          { text: "Falso", value: false }
+        ];
+      }
+
+      options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.textContent = option.text;
+        btn.onclick = () => selectAnswer(option.value, btn);
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedValue, clickedButton) {
+      if (answered) return;
+
+      answered = true;
+      nextBtn.disabled = false;
+
+      const q = questions[currentQuestion];
+      const isCorrect = selectedValue === q.answer;
+      const allButtons = [...document.querySelectorAll(".answer-btn")];
+
+      allButtons.forEach((btn, index) => {
+        btn.disabled = true;
+
+        let buttonValue;
+        if (q.type === "mc") {
+          buttonValue = index;
+        } else {
+          buttonValue = index === 0;
+        }
+
+        if (buttonValue === q.answer) {
+          btn.classList.add("correct");
+        }
+
+        if (btn === clickedButton && selectedValue !== q.answer) {
+          btn.classList.add("incorrect");
+        }
+      });
+
+      if (isCorrect) {
+        score++;
+        topicStats[q.topic].correct++;
+        scoreCounter.textContent = `Acertos: ${score}`;
+        feedbackEl.className = "feedback good";
+        feedbackEl.innerHTML = `
+          <strong>✅ Resposta correta!</strong>
+          ${q.explanation}
+        `;
+      } else {
+        feedbackEl.className = "feedback bad";
+        feedbackEl.innerHTML = `
+          <strong>❌ Resposta incorreta.</strong>
+          <div><strong>Resposta certa:</strong> ${formatCorrectAnswer(q)}</div>
+          <div style="margin-top:6px;">${q.explanation}</div>
+        `;
+
+        wrongAnswers.push({
+          topic: q.topic,
+          question: q.q,
+          correctAnswer: formatCorrectAnswer(q),
+          explanation: q.explanation
+        });
+      }
+    }
+
+    function formatCorrectAnswer(q) {
+      if (q.type === "mc") {
+        return q.options[q.answer];
+      }
+      return q.answer ? "Verdadeiro" : "Falso";
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      progressFill.style.width = "100%";
+
+      finalScore.textContent = `${score} / ${questions.length}`;
+
+      let message = "";
+      const percent = (score / questions.length) * 100;
+
+      if (percent === 100) {
+        message = "Excelente! Você dominou o capítulo inteiro. 🌟";
+      } else if (percent >= 80) {
+        message = "Muito bom! Você está bem preparado para a prova. 👏";
+      } else if (percent >= 60) {
+        message = "Bom trabalho! Vale revisar os pontos em que errou. 📘";
+      } else {
+        message = "Vamos reforçar o estudo. Revise o capítulo e tente novamente. 💪";
+      }
+
+      finalMessage.textContent = message;
+
+      statsGrid.innerHTML = `
+        <div class="stat-card">
+          <div class="label">Total de acertos</div>
+          <div class="value">${score}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total de erros</div>
+          <div class="value">${questions.length - score}</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Aproveitamento</div>
+          <div class="value">${Math.round(percent)}%</div>
+        </div>
+      `;
+
+      renderTopicStats();
+      renderReview();
+    }
+
+    function renderTopicStats() {
+      Object.entries(topicStats).forEach(([topic, data]) => {
+        const div = document.createElement("div");
+        div.className = "stat-card";
+        div.innerHTML = `
+          <div class="label">${topic}</div>
+          <div class="value">${data.correct}/${data.total}</div>
+        `;
+        statsGrid.appendChild(div);
+      });
+    }
+
+    function renderReview() {
+      reviewList.innerHTML = "";
+
+      if (wrongAnswers.length === 0) {
+        showReviewBtn.classList.add("hidden");
+        reviewSection.classList.remove("hidden");
+        reviewList.innerHTML = `
+          <div class="review-item">
+            <h4>🎉 Nenhum erro</h4>
+            <p>Parabéns! Você acertou todas as questões.</p>
+          </div>
+        `;
+        return;
+      }
+
+      showReviewBtn.classList.remove("hidden");
+
+      wrongAnswers.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+          <h4>${index + 1}. ${item.question}</h4>
+          <p><strong>Tema:</strong> ${item.topic}</p>
+          <p><strong>Resposta correta:</strong> ${item.correctAnswer}</p>
+          <p><strong>Explicação:</strong> ${item.explanation}</p>
+        `;
+        reviewList.appendChild(div);
+      });
+    }
+
+    function resetQuiz() {
+      startQuiz();
+    }
+
+    showReviewBtn.addEventListener("click", () => {
+      reviewSection.classList.toggle("hidden");
+      showReviewBtn.textContent = reviewSection.classList.contains("hidden")
+        ? "Mostrar revisão"
+        : "Ocultar revisão";
+    });
+
+    startBtn.addEventListener("click", startQuiz);
+    restartBtn.addEventListener("click", resetQuiz);
+    playAgainBtn.addEventListener("click", startQuiz);
+    nextBtn.addEventListener("click", nextQuestion);
+  </script>
+</body>
+</html>
